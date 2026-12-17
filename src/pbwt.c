@@ -95,6 +95,7 @@ static int __stdcall sighandler(const unsigned long signum);
 
 static int bwt_compress(FILE *const restrict fp_in, FILE *const restrict fp_out, const unsigned short thread_count, const unsigned char block_size);
 static int bwt_decompress(FILE *const restrict fp_in, FILE *const restrict fp_out, const unsigned short thread_count);
+static unsigned short get_jobs_count(const unsigned long jobs);
 static void create_output_path(char *restrict input, char *const output, const unsigned char dec_flag);
 static void show_statistics(const unsigned char is_signal);
 static void show_help(void);
@@ -424,6 +425,13 @@ static int bwt_decompress(FILE *const restrict fp_in, FILE *const restrict fp_ou
 	return status ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
+static unsigned short get_jobs_count(const unsigned long jobs)
+{
+	const unsigned short thread_count = get_threadcount();
+
+	return jobs && jobs < thread_count ? jobs : thread_count;
+}
+
 static void create_output_path(char *restrict input, char *const output, const unsigned char dec_flag)
 {
 	if (!input) {
@@ -719,11 +727,7 @@ int main(const int argc, char **argv)
 		}
 	}
 
-	unsigned short thread_count = get_threadcount();
-
-	if (jobs && jobs < thread_count) {
-		thread_count = jobs;
-	}
+	jobs = get_jobs_count(jobs);
 
 #ifndef _WIN32
 	signal(SIGTYPE, sighandler);
@@ -732,13 +736,13 @@ int main(const int argc, char **argv)
 #endif
 
 	if (flags.dec) {
-		status = bwt_decompress(fp_in, fp_out, thread_count);
+		status = bwt_decompress(fp_in, fp_out, jobs);
 	} else {
 		if (block_size < PRESET_MIN || block_size > PRESET_MAX) {
 			block_size = PRESET_DEF;
 		}
 
-		status = bwt_compress(fp_in, fp_out, thread_count, block_size + SIZE_THRESH);
+		status = bwt_compress(fp_in, fp_out, jobs, block_size + SIZE_THRESH);
 	}
 
 	fclose(fp_in);

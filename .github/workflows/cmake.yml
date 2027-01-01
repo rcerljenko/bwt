@@ -56,9 +56,7 @@ jobs:
      if: ${{ matrix.compiler == 'icx' }}
      working-directory: ${{ runner.temp }}
      run: |
-      wget https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB
-      sudo apt-key add GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB
-      rm GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB
+      curl -fsSL https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB | sudo gpg --dearmor -o /etc/apt/keyrings/GPG-PUB-KEY-INTEL-SW-PRODUCTS.gpg
       sudo add-apt-repository -y "deb https://apt.repos.intel.com/oneapi all main"
       sudo apt-get update -q
 

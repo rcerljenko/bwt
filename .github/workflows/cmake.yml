@@ -21,7 +21,7 @@ jobs:
     os: [ubuntu-latest, macos-latest]
     generator: ['']
     compiler: [gcc, clang]
-    linker: [DEFAULT]
+    linker: [DEFAULT, MOLD]
     include:
      - os: ubuntu-latest
        compiler: icx
@@ -37,9 +37,6 @@ jobs:
      - os: ubuntu-latest
        compiler: gcc
        linker: LLD
-     - os: ubuntu-latest
-       compiler: gcc
-       linker: MOLD
      - os: ubuntu-latest
        compiler: clang
        linker: WILD
